@@ -93,6 +93,8 @@ AI가 "resume", "fast"라고 해도 아무 효과가 없음.
 | `0` | 🟣 SENSOR_FAIL 0 → `1`을 누르면 복구 |
 | `q` | 종료, 기록 저장 |
 
+![키보드 테스트 상태별 화면](images/02_keyboard_states.png)
+
 5. 매뉴얼 질의응답: `%run manual_qa.py offline` → `rag`
 6. 아차사고 보고서: `%run incident_workflow.py safety_events.csv --llm` → `y`와 승인자 이름 입력
 
@@ -128,10 +130,25 @@ AI가 "resume", "fast"라고 해도 아무 효과가 없음.
 
 ## ✅ 결과
 
-- **안전 규칙 테스트**: `test_safety_rules.py` 7개 모두 통과
-- **키보드 시뮬레이션**: 정상 → 감속 → 정지 → AI 감속 → 비상정지 → 리셋 → 센서 고장 → 복구가 판단 순서표대로 동작하고, 상태 변화가 `safety_events.csv`에 기록됨
-- **매뉴얼 질의응답**: 매뉴얼 없이 묻는 `naive`와 매뉴얼 근거로 답하는 `rag`를 비교함. `rag`는 답 끝에 근거 조항을 붙임
-- **아차사고 보고서**: 기록에서 정지·센서 이상만 골라 초안을 만들고, 사람이 `y`와 이름을 입력해야 승인으로 저장됨
+### 안전 규칙 테스트
+`test_safety_rules.py` 7개 모두 통과함.
+
+![pytest 결과](images/01_pytest.png)
+
+### 키보드 시뮬레이션 기록
+정상 → 감속 → 정지 → AI 감속 → 비상정지 → 리셋 → 센서 고장 → 복구가 판단 순서표대로 동작하고, 상태가 바뀔 때마다 `safety_events.csv`에 기록됨. 리셋 줄에는 누가 정지를 풀었는지 남음.
+
+![safety_events.csv 기록](images/03_events_table.png)
+
+### 매뉴얼 질의응답
+매뉴얼 없이 묻는 `naive`와 매뉴얼 근거로 답하는 `rag`를 비교함. 아래는 API 없이 관련 조항만 찾는 `offline` 결과이며, 괄호 안 숫자는 관련도 점수임. 답이 없는 가반하중 질문도 0.12를 넘어 1차 방어를 통과하므로, 규칙 프롬프트(2차)와 사람 확인(3차)이 필요함.
+
+![manual_qa offline 결과](images/04_manual_qa_offline.png)
+
+### 아차사고 보고서
+기록에서 정지·센서 이상만 골라 초안을 만들고, 사람이 `y`와 이름을 입력해야 승인으로 저장됨.
+
+![아차사고 보고서](images/05_incident_report.png)
 
 ### 시연 8장면
 | 장면 | 보여주는 방법 |
